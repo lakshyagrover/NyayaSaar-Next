@@ -68,7 +68,7 @@ instrumentation.js logs server errors
 | ORM, CRUD, database connectivity | Prisma with Postgres, `prisma/schema.prisma` |
 | Environment variables | `.env`, `process.env` |
 | Image optimization | `next/image` for the logo |
-| Metadata API, SEO | `metadata` and `generateMetadata` |
+| Metadata API, SEO | `metadata` on every page, title template in `app/layout.js`, `generateMetadata` on Case Details |
 | Code splitting, lazy loading | `next/dynamic` loads the Edit Case form only when opened |
 | Fonts | `next/font/google` |
 | Proxy | `proxy.js` |

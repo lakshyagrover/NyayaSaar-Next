@@ -6,8 +6,8 @@ const serif = Source_Serif_4({ subsets: ['latin'], variable: '--font-serif' })
 
 export const metadata = {
   title: {
-    default: 'NyayaSaar - AI Court Judgment Summarizer',
-    template: '%s | NyayaSaar',
+    default: 'NyayaSaar',
+    template: 'NyayaSaar | %s',
   },
   description:
     'Upload a court judgment PDF and get a structured summary, legal citations, similar cases and hearing dates in one place.',
