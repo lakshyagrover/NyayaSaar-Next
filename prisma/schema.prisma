@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+model User {
+  id        String    @id @default(cuid())
+  name      String
+  email     String    @unique
+  password  String
+  role      String    @default("ADVOCATE")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  sessions  Session[]
+  cases     Case[]
+  hearings  Hearing[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Case {
+  id            String     @id @default(cuid())
+  title         String
+  caseNumber    String
+  court         String?
+  judgmentDate  DateTime?
+  caseType      String?
+  status        String     @default("PENDING")
+  extractedText String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  userId        String
+  user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document      Document?
+  summary       Summary?
+  citations     Citation[]
+  hearings      Hearing[]
+
+  @@unique([userId, caseNumber])
+  @@index([userId])
+}
+
+model Document {
+  id        String   @id @default(cuid())
+  caseId    String   @unique
+  case      Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  fileName  String
+  fileSize  Int
+  data      Bytes
+  createdAt DateTime @default(now())
+}
+
+model Summary {
+  id                  String   @id @default(cuid())
+  caseId              String   @unique
+  case                Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  caseOverview        String
+  importantFacts      String
+  legalIssues         String
+  petitionerArguments String
+  respondentArguments String
+  courtReasoning      String
+  finalDecision       String
+  legalPrinciples     String
+  model               String
+  generatedAt         DateTime @default(now())
+}
+
+model Citation {
+  id        String   @id @default(cuid())
+  caseId    String
+  case      Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  citation  String
+  type      String
+  context   String?
+  createdAt DateTime @default(now())
+
+  @@index([caseId])
+}
+
+model Hearing {
+  id        String   @id @default(cuid())
+  caseId    String
+  case      Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      DateTime
+  time      String?
+  location  String?
+  notes     String?
+  status    String   @default("SCHEDULED")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([date])
+}
