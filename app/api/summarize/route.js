@@ -26,7 +26,7 @@ export async function POST(request) {
   }
   if (!process.env.GROQ_API_KEY?.trim()) {
     return Response.json(
-      { message: 'Groq API key is not configured. Please set GROQ_API_KEY in .env.', code: 'API_KEY_NOT_CONFIGURED' },
+      { message: 'AI summarization is not available right now. Please contact the administrator.', code: 'API_KEY_NOT_CONFIGURED' },
       { status: 503 },
     )
   }

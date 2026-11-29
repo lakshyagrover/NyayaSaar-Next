@@ -32,7 +32,7 @@ const NAV_ITEMS = [
   { label: 'Profile', path: '/profile', icon: 'profile' },
 ]
 
-export default function Sidebar({ user }) {
+export default function Sidebar({ user, mobileOpen = false, onNavigate = () => {} }) {
   const pathname = usePathname()
   const [sidebarOpen, setSidebarOpen] = useState(true)
 
@@ -44,7 +44,9 @@ export default function Sidebar({ user }) {
     <aside
       className={`${
         sidebarOpen ? 'w-64' : 'w-20'
-      } bg-court-navy text-white flex flex-col h-screen transition-all duration-300 ease-in-out shrink-0`}
+      } fixed md:static inset-y-0 left-0 z-50 bg-court-navy text-white flex flex-col h-screen transition-all duration-300 ease-in-out shrink-0 ${
+        mobileOpen ? 'translate-x-0' : '-translate-x-full'
+      } md:translate-x-0`}
     >
       <div className={`flex items-center h-20 px-4 ${sidebarOpen ? 'justify-between' : 'justify-center'}`}>
         {sidebarOpen && (

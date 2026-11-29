@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { CITATION_BOX, CITATION_LABEL } from '@/lib/format'
+import CitationGroups from '@/components/CitationGroups'
 
 const SECTIONS = [
   ['caseOverview', '1. Case Overview'],
@@ -51,13 +51,35 @@ export default function SummaryView({ caseId, hasText, summary, citations, headi
     }
   }
 
+  const handleDownload = () => {
+    if (!summary) return
+    const lines = [
+      heading.title || 'Judgment Summary', heading.caseNumber || '', '',
+      '1. Case Overview', summary.caseOverview, '',
+      '2. Important Material Facts', summary.importantFacts, '',
+      '3. Legal Issues', summary.legalIssues, '',
+      "4. Petitioner's Arguments", summary.petitionerArguments, '',
+      "5. Respondent's Arguments", summary.respondentArguments, '',
+      "6. Court's Reasoning", summary.courtReasoning, '',
+      '7. Final Judgment & Operative Order', summary.finalDecision, '',
+      '8. Legal Principles / Ratio Decidendi', summary.legalPrinciples, '',
+      DISCLAIMER,
+    ]
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `${heading.caseNumber || 'case'}-summary.txt`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
   return (
     <>
       <div className="card">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-2 flex-wrap">
-              <span className="status text-gray-500">Groq AI</span>
               <span className="text-xs text-gray-500">{heading.caseNumber}</span>
               {hasText ? (
                 <span className="status text-green-700">Extracted Text Available</span>
@@ -70,15 +92,22 @@ export default function SummaryView({ caseId, hasText, summary, citations, headi
             <p className="text-sm text-gray-500 mt-1">{heading.court} • Judgment Date: {heading.date}</p>
           </div>
 
-          <button
-            onClick={handleGenerate}
-            disabled={generating || !hasText}
-            className={`${summary ? 'btn-secondary' : 'btn-primary'} text-xs shrink-0`}
-          >
-            {generating
-              ? summary ? 'Regenerating...' : 'Analyzing Judgment...'
-              : summary ? '🔄 Regenerate Summary' : '⚡ Generate AI Summary'}
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              onClick={handleGenerate}
+              disabled={generating || !hasText}
+              className={`${summary ? 'btn-secondary' : 'btn-primary'} text-xs`}
+            >
+              {generating
+                ? summary ? 'Regenerating...' : 'Analyzing Judgment...'
+                : summary ? '🔄 Regenerate Summary' : '⚡ Generate AI Summary'}
+            </button>
+            {summary && (
+              <button onClick={handleDownload} className="btn-secondary text-xs">
+                ⬇️ Download Summary
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -105,7 +134,7 @@ export default function SummaryView({ caseId, hasText, summary, citations, headi
                 {error.code === 'NO_EXTRACTED_TEXT'
                   ? 'Digital Text Layer Missing (Scanned PDF)'
                   : error.code === 'API_KEY_NOT_CONFIGURED'
-                  ? 'Groq API Key Required'
+                  ? 'AI Summary Unavailable'
                   : 'AI Summarization Notice'}
               </h3>
               <p className="mt-1 text-xs leading-relaxed">{error.message}</p>
@@ -136,8 +165,7 @@ export default function SummaryView({ caseId, hasText, summary, citations, headi
             <p className="font-semibold">Legal Study Aid & Research Disclaimer</p>
             <p className="mt-0.5 text-primary-800 leading-relaxed">{DISCLAIMER}</p>
             <p className="text-[11px] text-primary-700 mt-1">
-              Model: <span className="font-mono font-medium">{summary.model}</span> • Generated on:{' '}
-              {new Date(summary.generatedAt).toLocaleString('en-IN')}
+              Generated on: {new Date(summary.generatedAt).toLocaleString('en-IN')}
             </p>
           </div>
 
@@ -157,23 +185,12 @@ export default function SummaryView({ caseId, hasText, summary, citations, headi
           </div>
 
           <div className="card">
-            <h2 className="font-semibold text-gray-900 mb-3 text-base">
-              Legal Citations & Precedents Identified ({citations.length})
+            <h2 className="font-semibold text-gray-900 mb-3 flex items-center gap-2 text-base">
+              📚 Legal Citations
+              <span className="text-sm font-normal text-gray-400">{citations.length}</span>
             </h2>
             {citations.length > 0 ? (
-              <div className="divide-y divide-gray-100">
-                {citations.map((c) => (
-                  <div key={c.id} className="py-2.5 flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-semibold text-gray-900 font-mono">{c.citation}</p>
-                      {c.context && <p className="text-xs text-gray-500 mt-0.5">{c.context}</p>}
-                    </div>
-                    <span className={`${CITATION_BOX[c.type] || 'badge-gray'} shrink-0`}>
-                      {CITATION_LABEL[c.type] || 'Citation'}
-                    </span>
-                  </div>
-                ))}
-              </div>
+              <CitationGroups citations={citations} />
             ) : (
               <p className="text-xs text-gray-500 italic">
                 No external precedent citations or statutory citations were flagged in this judgment text.
