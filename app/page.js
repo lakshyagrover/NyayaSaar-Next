@@ -17,8 +17,17 @@ export default async function HomePage() {
   const counts = await getCounts()
 
   return (
-    <div className="min-h-screen bg-court-navy text-white flex flex-col">
-      <header className="max-w-6xl w-full mx-auto px-6 py-6 flex items-center justify-between">
+    <div className="relative overflow-hidden min-h-screen bg-court-navy text-white flex flex-col">
+      <img
+        src="/courthouse-bg.jpg"
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover opacity-50 grayscale"
+        style={{ objectPosition: '48% center' }}
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-court-navy/95 via-court-navy/55 to-court-navy/95" />
+
+      <header className="relative z-10 max-w-6xl w-full mx-auto px-6 py-6 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Image src="/logo.png" alt="NyayaSaar logo" width={44} height={44} priority />
           <span className="font-serif text-2xl font-bold text-court-gold">NyayaSaar</span>
@@ -29,7 +38,7 @@ export default async function HomePage() {
         </nav>
       </header>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-6 flex flex-col justify-center py-16">
+      <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-6 flex flex-col justify-center py-16">
         <p className="text-sm text-court-gold">AI Court Judgment Summarizer for District Courts</p>
         <h1 className="text-4xl sm:text-5xl font-semibold leading-tight max-w-2xl mt-3">
           Lengthy judgments, <span className="text-court-gold">made clear.</span>
@@ -57,7 +66,7 @@ export default async function HomePage() {
         </div>
       </main>
 
-      <footer className="max-w-6xl w-full mx-auto px-6 py-6 text-xs text-white/40">
+      <footer className="relative z-10 max-w-6xl w-full mx-auto px-6 py-6 text-xs text-white/40">
         Summaries are a study aid for legal research and do not constitute legal advice.
       </footer>
     </div>

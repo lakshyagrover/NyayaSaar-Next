@@ -1,5 +1,5 @@
 const nextConfig = {
-  serverExternalPackages: ['pdf-parse'],
+  serverExternalPackages: ['pdf-parse', 'pdfjs-dist', '@napi-rs/canvas', 'tesseract.js'],
   turbopack: {
     root: process.cwd(),
   },

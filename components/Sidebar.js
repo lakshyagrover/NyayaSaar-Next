@@ -43,12 +43,21 @@ export default function Sidebar({ user, mobileOpen = false, onNavigate = () => {
   return (
     <aside
       className={`${
-        sidebarOpen ? 'w-64' : 'w-20'
-      } fixed md:static inset-y-0 left-0 z-50 bg-court-navy text-white flex flex-col h-screen transition-all duration-300 ease-in-out shrink-0 ${
+        sidebarOpen ? 'w-72' : 'w-20'
+      } relative overflow-hidden fixed md:static inset-y-0 left-0 z-50 bg-court-navy text-white flex flex-col h-screen transition-all duration-300 ease-in-out shrink-0 ${
         mobileOpen ? 'translate-x-0' : '-translate-x-full'
       } md:translate-x-0`}
     >
-      <div className={`flex items-center h-20 px-4 ${sidebarOpen ? 'justify-between' : 'justify-center'}`}>
+      <img
+        src="/sidebar-bg.png"
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover opacity-80 grayscale contrast-110"
+        style={{ objectPosition: 'center 15%' }}
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-court-navy/90 via-court-navy/45 to-court-navy/90" />
+
+      <div className={`relative z-10 flex items-center h-20 px-4 ${sidebarOpen ? 'justify-between' : 'justify-center'}`}>
         {sidebarOpen && (
           <Link href="/dashboard" className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-court-gold/15 border border-court-gold/40 flex items-center justify-center text-court-gold font-serif font-bold text-lg shrink-0">
@@ -69,15 +78,16 @@ export default function Sidebar({ user, mobileOpen = false, onNavigate = () => {
         </button>
       </div>
 
-      <div className="mx-5 h-px bg-gradient-to-r from-court-gold/40 to-transparent" />
+      <div className="relative z-10 mx-5 h-px bg-gradient-to-r from-court-gold/40 to-transparent" />
 
-      <nav className="flex-1 py-5 px-3 space-y-1 overflow-y-auto">
+      <nav className="relative z-10 flex-1 py-5 px-3 space-y-1 overflow-y-auto">
         {items.map(({ label, path, icon }) => {
           const active = pathname === path || pathname.startsWith(path + '/')
           return (
             <Link
               key={path}
               href={path}
+              onClick={onNavigate}
               title={sidebarOpen ? '' : label}
               className={`relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors ${
                 sidebarOpen ? '' : 'justify-center'
@@ -95,7 +105,7 @@ export default function Sidebar({ user, mobileOpen = false, onNavigate = () => {
         })}
       </nav>
 
-      <div className="p-3 border-t border-white/10">
+      <div className="relative z-10 p-3 border-t border-white/10">
         <div className={`flex items-center gap-2 p-2 rounded-xl ${sidebarOpen ? 'bg-white/5' : 'flex-col'}`}>
           <Link
             href="/profile"
