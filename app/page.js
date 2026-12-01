@@ -27,14 +27,14 @@ export default async function HomePage() {
       />
       <div className="absolute inset-0 bg-gradient-to-b from-court-navy/95 via-court-navy/55 to-court-navy/95" />
 
-      <header className="relative z-10 max-w-6xl w-full mx-auto px-6 py-6 flex items-center justify-between">
+      <header className="relative z-10 max-w-6xl w-full mx-auto px-6 py-6 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Image src="/logo.png" alt="NyayaSaar logo" width={44} height={44} priority />
-          <span className="font-serif text-2xl font-bold text-court-gold">NyayaSaar</span>
+          <span className="font-serif text-xl sm:text-2xl font-bold text-court-gold whitespace-nowrap">NyayaSaar</span>
         </div>
-        <nav className="flex items-center gap-3 text-sm">
-          <Link href="/login" className="px-4 py-2 rounded-lg hover:bg-white/10">Sign in</Link>
-          <Link href="/register" className="btn-primary bg-primary-600 hover:bg-primary-500">Create account</Link>
+        <nav className="flex items-center gap-2 sm:gap-3 text-sm">
+          <Link href="/login" className="px-3 sm:px-4 py-2 rounded-lg hover:bg-white/10 whitespace-nowrap">Sign in</Link>
+          <Link href="/register" className="btn-primary bg-primary-600 hover:bg-primary-500 whitespace-nowrap">Create account</Link>
         </nav>
       </header>
 

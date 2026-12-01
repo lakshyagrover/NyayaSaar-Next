@@ -44,7 +44,7 @@ export default function Sidebar({ user, mobileOpen = false, onNavigate = () => {
     <aside
       className={`${
         sidebarOpen ? 'w-72' : 'w-20'
-      } relative overflow-hidden fixed md:static inset-y-0 left-0 z-50 bg-court-navy text-white flex flex-col h-screen transition-all duration-300 ease-in-out shrink-0 ${
+      } overflow-hidden fixed md:relative inset-y-0 left-0 z-50 bg-court-navy text-white flex flex-col h-screen transition-all duration-300 ease-in-out shrink-0 ${
         mobileOpen ? 'translate-x-0' : '-translate-x-full'
       } md:translate-x-0`}
     >

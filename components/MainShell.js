@@ -3,6 +3,11 @@
 import { useState } from 'react'
 import Sidebar from './Sidebar'
 
+// Tried a few watermark/texture treatments for the main content area
+// (corner motifs, a repeating emblem tile, a fine grid texture) -- none
+// landed right, so this area is back to the plain court-cream background
+// with no added pattern.
+
 function MenuIcon({ className = 'w-6 h-6' }) {
   return (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}
