@@ -1,11 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
 
-// A warm ivory backdrop for the empty side of the login form: a soft,
-// photographic still life (scales of justice, law books, a pen) anchored to
-// the top-right (full height, no gap), faded into a plain ivory base toward
-// the centre/left where the form sits, plus faint corner leaf doodles, a
-// faint shield watermark, and a very light paper grain.
 const grainSvg =
   '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300">' +
   '<filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" result="t"/>' +
@@ -19,10 +14,6 @@ const panelBaseBackground = {
   backgroundRepeat: 'repeat',
 }
 
-// The photo is its own layer (not a CSS background) so a mask can fade it
-// left-to-right independently of the grain/colour underneath it -- this is
-// what keeps the top edge seamless (no hard divider line) and lets the
-// scales side read a little stronger than the books side.
 const stillLifeMaskGradient =
   'linear-gradient(to right,' +
   ' rgba(0,0,0,0) 0%,' +

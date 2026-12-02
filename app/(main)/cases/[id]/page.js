@@ -15,7 +15,6 @@ const STATUS_BADGE = {
   FAILED: 'badge-red',
 }
 
-// Re-extract can trigger OCR on a scanned PDF, which takes longer.
 export const maxDuration = 60
 
 export async function generateMetadata({ params }) {

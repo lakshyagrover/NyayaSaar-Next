@@ -14,8 +14,6 @@ export async function deleteUser(userId) {
   const target = await prisma.user.findUnique({ where: { id: userId } })
   if (!target) return { error: 'User not found.' }
 
-  // Deleting a user also removes their cases, summaries, citations and
-  // hearings, because the schema cascades on delete.
   await prisma.user.delete({ where: { id: userId } })
 
   revalidatePath('/admin')
