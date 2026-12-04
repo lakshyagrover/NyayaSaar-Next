@@ -246,7 +246,14 @@ export default function HearingCalendar({ hearings, cases }) {
           </div>
           <div className="flex items-center gap-1">
             <button
-              onClick={() => { setMonth(new Date(new Date().getFullYear(), new Date().getMonth(), 1)); setSelectedDay(null) }}
+              // Jumping to the current month used to clear the selection
+              // instead of selecting today -- it only cleared the ring
+              // highlight without ever applying it to today's cell.
+              onClick={() => {
+                const now = new Date()
+                setMonth(new Date(now.getFullYear(), now.getMonth(), 1))
+                setSelectedDay(todayKey)
+              }}
               className="px-2 py-1 rounded-lg text-xs border border-white/30 hover:bg-white/10"
             >
               Today
