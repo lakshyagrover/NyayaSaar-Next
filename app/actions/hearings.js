@@ -24,6 +24,36 @@ export async function saveHearing(input) {
     notes: input.notes?.trim() || null,
   }
 
+  // Only warn when a specific time is entered and it exactly matches
+  // another hearing (of this same user) already on that day -- no time
+  // entered means "time TBD" for both, which isn't a real clash to flag.
+  // The warning doesn't block anything by itself; the client re-submits
+  // with force:true once the user confirms they want to go ahead anyway.
+  if (!input.force && data.time) {
+    const dayStart = new Date(date)
+    dayStart.setHours(0, 0, 0, 0)
+    const dayEnd = new Date(dayStart)
+    dayEnd.setDate(dayEnd.getDate() + 1)
+
+    const clash = await prisma.hearing.findFirst({
+      where: {
+        userId: user.id,
+        date: { gte: dayStart, lt: dayEnd },
+        time: data.time,
+        status: { not: 'CANCELLED' },
+        ...(input.id ? { NOT: { id: input.id } } : {}),
+      },
+      include: { case: { select: { title: true, caseNumber: true } } },
+    })
+
+    if (clash) {
+      return {
+        conflict: true,
+        message: `You already have a hearing for "${clash.case.title}" (${clash.case.caseNumber}) at ${data.time} on this date.`,
+      }
+    }
+  }
+
   if (input.id) {
     const hearing = await prisma.hearing.findFirst({ where: { id: input.id, userId: user.id } })
     if (!hearing) return { error: 'Hearing not found.' }

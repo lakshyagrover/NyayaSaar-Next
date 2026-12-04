@@ -48,6 +48,7 @@ export default function HearingCalendar({ hearings, cases }) {
   const [selectedDay, setSelectedDay] = useState(null)
   const [upcomingCount, setUpcomingCount] = useState(INITIAL_COUNT)
   const [pastCount, setPastCount] = useState(INITIAL_COUNT)
+  const [conflictMessage, setConflictMessage] = useState(null)
   const [deleteTargetId, setDeleteTargetId] = useState(null)
   const [deleting, setDeleting] = useState(false)
 
@@ -63,6 +64,27 @@ export default function HearingCalendar({ hearings, cases }) {
     setSaving(true)
     const result = await saveHearing({ ...form, id: editingId })
     setSaving(false)
+    if (result.error) {
+      setError(result.error)
+      return
+    }
+    // A clash doesn't save anything yet -- it just surfaces a confirm
+    // dialog; handleConfirmAnyway below is what actually resubmits with
+    // force:true once the user says to go ahead.
+    if (result.conflict) {
+      setConflictMessage(result.message)
+      return
+    }
+    setForm(emptyForm)
+    setEditingId(null)
+    setShowForm(false)
+  }
+
+  const handleConfirmAnyway = async () => {
+    setSaving(true)
+    const result = await saveHearing({ ...form, id: editingId, force: true })
+    setSaving(false)
+    setConflictMessage(null)
     if (result.error) {
       setError(result.error)
       return
@@ -398,6 +420,17 @@ export default function HearingCalendar({ hearings, cases }) {
         pending={deleting}
         onConfirm={confirmRemoveHearing}
         onCancel={() => setDeleteTargetId(null)}
+      />
+
+      <ConfirmDialog
+        open={!!conflictMessage}
+        title="Hearing time conflict"
+        message={conflictMessage || ''}
+        confirmLabel="Schedule anyway"
+        danger={false}
+        pending={saving}
+        onConfirm={handleConfirmAnyway}
+        onCancel={() => setConflictMessage(null)}
       />
     </div>
   )
