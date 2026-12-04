@@ -21,18 +21,22 @@ export default function MainShell({ user, children }) {
   const searchParams = useSearchParams()
 
   // A fresh sign-in redirects here with ?welcome=1. Same corner-toast
-  // treatment as the auth pages -- it fades on its own and the query
-  // param is stripped right away so refreshing the dashboard never
-  // re-triggers it.
+  // treatment as the auth pages. Stripping the query param right away
+  // (so refreshing never re-triggers it) makes searchParams change again,
+  // which would re-run an effect depending on it -- so the dismiss timer
+  // lives in its own effect below, keyed only on showWelcomeToast, so
+  // that URL change can't cancel it before it fires.
   useEffect(() => {
     if (searchParams.get('welcome') !== '1') return
-
     setShowWelcomeToast(true)
     router.replace(pathname, { scroll: false })
+  }, [searchParams, pathname, router])
 
+  useEffect(() => {
+    if (!showWelcomeToast) return
     const timer = setTimeout(() => setShowWelcomeToast(false), 3000)
     return () => clearTimeout(timer)
-  }, [searchParams, pathname, router])
+  }, [showWelcomeToast])
 
   return (
     <div className="h-screen flex bg-court-cream overflow-hidden">
