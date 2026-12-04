@@ -5,6 +5,7 @@ import { getUser, requireUser } from '@/lib/session'
 import { formatDate, formatFileSize } from '@/lib/format'
 import CitationGroups from '@/components/CitationGroups'
 import ExtractCitationsButton from '@/components/ExtractCitationsButton'
+import BookmarkButton from '@/components/BookmarkButton'
 import CaseToolbar from './CaseToolbar'
 import ReExtractButton from './ReExtractButton'
 
@@ -70,7 +71,10 @@ export default async function CaseDetailsPage({ params }) {
               )}
               {caseData.summary && <span className="status text-primary-700">AI Summary Ready</span>}
             </div>
-            <h1 className="text-2xl font-bold text-gray-900 font-serif">{caseData.title}</h1>
+            <div className="flex items-center gap-2">
+              <h1 className="text-2xl font-bold text-gray-900 font-serif">{caseData.title}</h1>
+              <BookmarkButton caseId={id} bookmarked={!!caseData.bookmarked} className="text-2xl" />
+            </div>
             <p className="text-sm text-gray-500 mt-1">{caseData.court || 'Court not specified'}</p>
           </div>
 

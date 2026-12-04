@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import CitationGroups from '@/components/CitationGroups'
+import { toggleSummaryReviewed } from '@/app/actions/cases'
 
 const SECTIONS = [
   ['caseOverview', '1. Case Overview'],
@@ -24,6 +25,17 @@ export default function SummaryView({ caseId, hasText, summary, citations, headi
   const [generating, setGenerating] = useState(false)
   const [error, setError] = useState(null)
   const [successMsg, setSuccessMsg] = useState(null)
+  const [reviewed, setReviewed] = useState(!!summary?.reviewed)
+  const [reviewPending, startReviewTransition] = useTransition()
+
+  const handleToggleReviewed = () => {
+    const next = !reviewed
+    setReviewed(next)
+    startReviewTransition(async () => {
+      const result = await toggleSummaryReviewed(caseId)
+      if (result?.error) setReviewed(!next)
+    })
+  }
 
   const handleGenerate = async () => {
     setGenerating(true)
@@ -162,11 +174,26 @@ export default function SummaryView({ caseId, hasText, summary, citations, headi
       {summary && !generating && (
         <div className="space-y-6">
           <div className="bg-primary-50 border border-primary-100 rounded-xl p-4 text-xs text-primary-900">
-            <p className="font-semibold">Legal Study Aid & Research Disclaimer</p>
-            <p className="mt-0.5 text-primary-800 leading-relaxed">{DISCLAIMER}</p>
-            <p className="text-[11px] text-primary-700 mt-1">
-              Generated on: {new Date(summary.generatedAt).toLocaleString('en-IN')}
-            </p>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="font-semibold">Legal Study Aid & Research Disclaimer</p>
+                <p className="mt-0.5 text-primary-800 leading-relaxed">{DISCLAIMER}</p>
+                <p className="text-[11px] text-primary-700 mt-1">
+                  Generated on: {new Date(summary.generatedAt).toLocaleString('en-IN')}
+                </p>
+              </div>
+              <button
+                onClick={handleToggleReviewed}
+                disabled={reviewPending}
+                className={`shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg border transition-colors disabled:opacity-50 ${
+                  reviewed
+                    ? 'bg-green-100 text-green-800 border-green-300'
+                    : 'bg-white text-primary-800 border-primary-300 hover:bg-primary-100'
+                }`}
+              >
+                {reviewed ? '✓ Reviewed' : 'Mark as Reviewed'}
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-5">

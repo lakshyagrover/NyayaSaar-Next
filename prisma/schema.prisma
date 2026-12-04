@@ -67,6 +67,7 @@ model Case {
   extractedText String?
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
+  bookmarked    Boolean    @default(false)
   userId        String
   user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   document      Document?
@@ -102,6 +103,7 @@ model Summary {
   legalPrinciples     String
   model               String
   generatedAt         DateTime @default(now())
+  reviewed            Boolean  @default(false)
 }
 
 model Citation {
@@ -111,6 +113,7 @@ model Citation {
   citation  String
   type      String
   context   String?
+  bookmarked Boolean @default(false)
   createdAt DateTime @default(now())
 
   @@index([caseId])

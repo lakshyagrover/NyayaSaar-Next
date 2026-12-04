@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createCase } from '@/app/actions/cases'
+import BookmarkButton from '@/components/BookmarkButton'
 import { formatDate } from '@/lib/format'
 import ConfirmDialog from '@/components/ConfirmDialog'
 
@@ -62,6 +63,7 @@ export default function CasesList({ cases }) {
       const matchesStatus =
         statusFilter === 'ALL' ||
         (statusFilter === 'SUMMARIZED' && c.summary) ||
+        (statusFilter === 'BOOKMARKED' && c.bookmarked) ||
         (statusFilter === 'PENDING' && !c.summary)
       const matchesType = typeFilter === 'ALL' || (c.caseType || 'Other') === typeFilter
       return matchesSearch && matchesStatus && matchesType
@@ -186,6 +188,7 @@ export default function CasesList({ cases }) {
           {[
             ['ALL', 'All'],
             ['SUMMARIZED', 'Summarized'],
+            ['BOOKMARKED', '★ Bookmarked'],
             ['PENDING', 'Pending'],
           ].map(([key, label]) => (
             <button
@@ -247,7 +250,8 @@ export default function CasesList({ cases }) {
                 <div className="w-11 h-11 rounded-xl bg-primary-100 text-primary-800 flex items-center justify-center font-bold font-serif text-lg shrink-0">
                   {c.title[0]?.toUpperCase() || '?'}
                 </div>
-                <div className="flex flex-wrap justify-end gap-1.5">
+                <div className="flex flex-wrap justify-end items-center gap-1.5">
+                  <BookmarkButton caseId={c.id} bookmarked={!!c.bookmarked} />
                   <span className="text-xs text-gray-500">{c.caseType || 'Other'}</span>
                   <span className={`status ${c.summary ? 'text-primary-700' : 'text-amber-600'}`}>
                     {c.summary ? 'Summarized' : 'Pending'}

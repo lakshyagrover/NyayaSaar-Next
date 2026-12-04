@@ -16,6 +16,7 @@ export default async function CasesPage() {
       caseNumber: true,
       court: true,
       caseType: true,
+      bookmarked: true,
       judgmentDate: true,
       summary: { select: { id: true } },
       _count: { select: { citations: true, hearings: true } },

@@ -173,3 +173,61 @@ export async function extractCitations(id) {
       : `${found.length} citation(s) extracted and saved successfully.`,
   }
 }
+
+export async function toggleCaseBookmark(id) {
+  const user = await getUser()
+  if (!user) return { error: 'Please log in again.' }
+
+  const caseRecord = await prisma.case.findFirst({ where: { id, userId: user.id } })
+  if (!caseRecord) return { error: 'Case not found.' }
+
+  const updated = await prisma.case.update({
+    where: { id },
+    data: { bookmarked: !caseRecord.bookmarked },
+  })
+
+  revalidatePath(`/cases/${id}`)
+  revalidatePath('/cases')
+  return { ok: true, bookmarked: updated.bookmarked }
+}
+
+export async function toggleCitationBookmark(citationId) {
+  const user = await getUser()
+  if (!user) return { error: 'Please log in again.' }
+
+  // Citations have no userId of their own -- ownership is checked through
+  // the case they belong to, same pattern as every other citation action.
+  const citation = await prisma.citation.findFirst({
+    where: { id: citationId, case: { userId: user.id } },
+  })
+  if (!citation) return { error: 'Citation not found.' }
+
+  const updated = await prisma.citation.update({
+    where: { id: citationId },
+    data: { bookmarked: !citation.bookmarked },
+  })
+
+  revalidatePath(`/cases/${citation.caseId}`)
+  revalidatePath(`/cases/${citation.caseId}/summary`)
+  return { ok: true, bookmarked: updated.bookmarked }
+}
+
+export async function toggleSummaryReviewed(caseId) {
+  const user = await getUser()
+  if (!user) return { error: 'Please log in again.' }
+
+  const caseRecord = await prisma.case.findFirst({
+    where: { id: caseId, userId: user.id },
+    include: { summary: true },
+  })
+  if (!caseRecord) return { error: 'Case not found.' }
+  if (!caseRecord.summary) return { error: 'No summary exists for this case yet.' }
+
+  const updated = await prisma.summary.update({
+    where: { caseId },
+    data: { reviewed: !caseRecord.summary.reviewed },
+  })
+
+  revalidatePath(`/cases/${caseId}/summary`)
+  return { ok: true, reviewed: updated.reviewed }
+}
