@@ -19,6 +19,11 @@ const CHIP_STYLE = {
 }
 
 const emptyForm = { caseId: '', date: '', time: '', location: '', notes: '' }
+// Past/Upcoming each start showing just INITIAL_COUNT row(s); each "Show
+// more" click reveals PAGE_SIZE more on top of what's already shown
+// (1 -> 5 -> 10 -> 15 -> ... until everything is visible).
+const PAGE_SIZE = 5
+const INITIAL_COUNT = 1
 
 function dayKey(d) {
   const x = new Date(d)
@@ -40,6 +45,8 @@ export default function HearingCalendar({ hearings, cases }) {
     return new Date(d.getFullYear(), d.getMonth(), 1)
   })
   const [selectedDay, setSelectedDay] = useState(null)
+  const [upcomingCount, setUpcomingCount] = useState(INITIAL_COUNT)
+  const [pastCount, setPastCount] = useState(INITIAL_COUNT)
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
@@ -149,7 +156,12 @@ export default function HearingCalendar({ hearings, cases }) {
           value={h.status}
           onChange={(e) => changeStatus(h.id, e.target.value)}
           aria-label="Hearing status"
-          className={`h-8 rounded-md border px-2 text-xs font-medium focus:outline-none focus:ring-1 focus:ring-primary-500 ${
+          // This select doesn't use .form-input, so it needs its own explicit
+          // left/right padding here -- the global "select" reset in
+          // globals.css reserves room for the chevron via pr-9, but that was
+          // a plain-tag rule and px-2 (a class, higher specificity) was
+          // overriding it down to 0.5rem, too tight for the arrow to show.
+          className={`h-8 rounded-md border pl-2 pr-7 text-xs font-medium focus:outline-none focus:ring-1 focus:ring-primary-500 ${
             STATUS_STYLE[h.status] || 'bg-white text-gray-700 border-gray-300'
           }`}
         >
@@ -314,14 +326,54 @@ export default function HearingCalendar({ hearings, cases }) {
             <button onClick={() => setShowForm(true)} className="btn-secondary text-xs shrink-0">+ Schedule Hearing</button>
           </div>
         ) : (
-          <div className="divide-y divide-gray-100">{upcoming.map(renderRow)}</div>
+          <>
+            <div className="divide-y divide-gray-100">
+              {upcoming.slice(0, upcomingCount).map(renderRow)}
+            </div>
+            {(upcomingCount < upcoming.length || upcomingCount > INITIAL_COUNT) && (
+              <div className="pt-3 border-t border-gray-100 flex items-center justify-center gap-4">
+                {upcomingCount < upcoming.length && (
+                  <button
+                    onClick={() => setUpcomingCount((n) => Math.min(n + PAGE_SIZE, upcoming.length))}
+                    className="text-xs font-medium text-primary-700 hover:underline"
+                  >
+                    ▼ Show more ({Math.min(PAGE_SIZE, upcoming.length - upcomingCount)} more)
+                  </button>
+                )}
+                {upcomingCount > INITIAL_COUNT && (
+                  <button onClick={() => setUpcomingCount(INITIAL_COUNT)} className="text-xs font-medium text-gray-500 hover:underline">
+                    ▲ Collapse
+                  </button>
+                )}
+              </div>
+            )}
+          </>
         )}
       </div>
 
       {past.length > 0 && (
         <div className="card">
           <h2 className="text-lg font-semibold text-court-navy mb-2">Past Hearings ({past.length})</h2>
-          <div className="divide-y divide-gray-100">{past.map(renderRow)}</div>
+          <div className="divide-y divide-gray-100">
+            {past.slice(0, pastCount).map(renderRow)}
+          </div>
+          {(pastCount < past.length || pastCount > INITIAL_COUNT) && (
+            <div className="pt-3 border-t border-gray-100 flex items-center justify-center gap-4">
+              {pastCount < past.length && (
+                <button
+                  onClick={() => setPastCount((n) => Math.min(n + PAGE_SIZE, past.length))}
+                  className="text-xs font-medium text-primary-700 hover:underline"
+                >
+                  ▼ Show more ({Math.min(PAGE_SIZE, past.length - pastCount)} more)
+                </button>
+              )}
+              {pastCount > INITIAL_COUNT && (
+                <button onClick={() => setPastCount(INITIAL_COUNT)} className="text-xs font-medium text-gray-500 hover:underline">
+                  ▲ Collapse
+                </button>
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>

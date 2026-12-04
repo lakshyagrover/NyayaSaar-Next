@@ -18,6 +18,18 @@
   body {
     font-variant-numeric: tabular-nums;
   }
+
+  /* Every <select> in the app shares this reset. Without it, the browser's
+     own native dropdown chrome (its own rounded, bordered combobox look on
+     macOS/Chrome) renders underneath our rounded-lg border classes, which
+     looks like two nested rounded boxes. appearance:none strips that native
+     chrome so only one clean box with one custom chevron shows. */
+  select {
+    @apply appearance-none bg-no-repeat pr-9;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 0.65rem center;
+    background-size: 1.1em 1.1em;
+  }
 }
 
 @layer components {
