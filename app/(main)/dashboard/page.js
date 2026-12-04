@@ -313,17 +313,24 @@ export default async function DashboardPage() {
 
             <p className="text-xs text-gray-600 mt-5 mb-2">Cases by category</p>
             {typeList.length === 0 ? (
-              <p className="text-xs text-gray-400">No cases yet.</p>
+            <p className="text-xs text-gray-400">No cases yet.</p>
             ) : (
               <div className="space-y-2">
+                {/* Each category name/bar links to the All Cases page
+                    pre-filtered to that exact category, via the ?type=
+                    query param CasesList reads on load. */}
                 {typeList.map(([type, count]) => (
-                  <div key={type} className="flex items-center gap-2 text-xs">
-                    <span className="w-24 text-gray-600 truncate">{type}</span>
+                  <Link
+                    key={type}
+                    href={`/cases?type=${encodeURIComponent(type)}`}
+                    className="flex items-center gap-2 text-xs group"
+                  >
+                    <span className="w-24 text-gray-600 truncate group-hover:text-primary-700 group-hover:underline">{type}</span>
                     <div className="flex-1 h-2 rounded-full bg-gray-100 overflow-hidden">
-                      <div className="h-full rounded-full bg-court-gold" style={{ width: `${(count / cases.length) * 100}%` }} />
+                      <div className="h-full rounded-full bg-court-gold group-hover:bg-primary-600 transition-colors" style={{ width: `${(count / cases.length) * 100}%` }} />
                     </div>
                     <span className="w-6 text-right font-semibold text-court-navy">{count}</span>
-                  </div>
+                  </Link>
                 ))}
               </div>
             )}

@@ -12,7 +12,16 @@ import { sendVerificationEmail } from '@/lib/email'
 
 const VERIFICATION_TOKEN_TTL = 60 * 60 * 1000 // 1 hour
 
+// Building the link from the request's own host header breaks once a
+// Vercel *preview* deployment (its URL carries a random hash, e.g.
+// nyayasaar-portal-abc123-....vercel.app) is behind it -- preview URLs
+// sit behind Vercel's own Deployment Protection sign-in wall, so the
+// email link lands there instead of this app's login page. Setting
+// APP_URL to the stable production domain in Vercel's project env vars
+// fixes that; request-host stays the fallback so local dev needs no setup.
 async function baseUrl() {
+  if (process.env.APP_URL) return process.env.APP_URL.replace(/\/$/, '')
+
   const h = await headers()
   const host = h.get('host')
   const protocol = host?.startsWith('localhost') || host?.startsWith('127.0.0.1') ? 'http' : 'https'

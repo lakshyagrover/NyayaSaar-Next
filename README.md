@@ -64,6 +64,7 @@ cp .env.example .env
 | `GMAIL_USER` | The Gmail address verification emails are sent from, e.g. `yourname@gmail.com` |
 | `GMAIL_APP_PASSWORD` | A Google App Password for that account (not your real Gmail password) -- generate one at `myaccount.google.com/apppasswords` after turning on 2-Step Verification |
 | `EMAIL_FROM` | "From" address shown on verification emails (defaults to `GMAIL_USER` if left blank) |
+| `APP_URL` | Stable production URL used to build verification links on Vercel (e.g. `https://nyayasaar-portal.vercel.app`). Without it, links are built from the request's own host, which is wrong on a preview deployment URL (sits behind Vercel's sign-in wall). Leave blank for local dev |
 
 Never commit `.env`. It is already listed in `.gitignore`.
 

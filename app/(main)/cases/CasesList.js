@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { createCase } from '@/app/actions/cases'
 import { formatDate } from '@/lib/format'
 
@@ -10,6 +10,7 @@ const emptyForm = { title: '', caseNumber: '', court: '', judgmentDate: '', case
 
 export default function CasesList({ cases }) {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('ALL')
   const [typeFilter, setTypeFilter] = useState('ALL')
@@ -17,6 +18,16 @@ export default function CasesList({ cases }) {
   const [showModal, setShowModal] = useState(false)
   const [creating, setCreating] = useState(false)
   const [form, setForm] = useState(emptyForm)
+
+  // Arriving here from a dashboard category link (?type=Criminal) should
+  // pre-select that category in the filter dropdown, same as if the user
+  // had picked it themselves -- only runs once on the param actually
+  // present, so navigating away and back without the param doesn't
+  // override a filter the user set by hand afterwards.
+  useEffect(() => {
+    const typeParam = searchParams.get('type')
+    if (typeParam) setTypeFilter(typeParam)
+  }, [searchParams])
 
   const types = ['ALL', ...new Set(cases.map((c) => c.caseType || 'Other'))]
 
