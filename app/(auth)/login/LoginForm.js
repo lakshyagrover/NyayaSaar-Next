@@ -24,12 +24,17 @@ export default function LoginForm({ token = '', prefillEmail = '' }) {
   // in an inline red box above the form. That also becomes a corner toast
   // for the same reason, and auto-dismisses after 3s like every other
   // toast on the site; the close button still lets it be dismissed sooner.
+  // Depends on the whole `state` object, not state.error -- useActionState
+  // hands back a brand-new object on every submit even when the error text
+  // is identical twice in a row (e.g. wrong password both times), but
+  // depending on the string itself means React sees "no change" and skips
+  // the effect, so a second identical error never re-shows the toast.
   useEffect(() => {
     if (!state.error) return
     setShowErrorToast(true)
     const timer = setTimeout(() => setShowErrorToast(false), 3000)
     return () => clearTimeout(timer)
-  }, [state.error])
+  }, [state])
 
   return (
     <div>
