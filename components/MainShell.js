@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import Sidebar from './Sidebar'
 
 function MenuIcon({ className = 'w-6 h-6' }) {
@@ -14,9 +15,34 @@ function MenuIcon({ className = 'w-6 h-6' }) {
 
 export default function MainShell({ user, children }) {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [showWelcomeToast, setShowWelcomeToast] = useState(false)
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+
+  // A fresh sign-in redirects here with ?welcome=1. Same corner-toast
+  // treatment as the auth pages -- it fades on its own and the query
+  // param is stripped right away so refreshing the dashboard never
+  // re-triggers it.
+  useEffect(() => {
+    if (searchParams.get('welcome') !== '1') return
+
+    setShowWelcomeToast(true)
+    router.replace(pathname, { scroll: false })
+
+    const timer = setTimeout(() => setShowWelcomeToast(false), 3000)
+    return () => clearTimeout(timer)
+  }, [searchParams, pathname, router])
 
   return (
     <div className="h-screen flex bg-court-cream overflow-hidden">
+      {showWelcomeToast && (
+        <div className="fixed top-6 right-6 z-50 max-w-xs p-4 rounded-lg shadow-lg bg-white border border-primary-200 text-sm animate-toast-in">
+          <p className="font-semibold text-primary-800 mb-1">Welcome back, {user.name.split(' ')[0]} 👋</p>
+          <p className="text-gray-600">You've successfully signed in.</p>
+        </div>
+      )}
+
       {mobileOpen && (
         <div
           onClick={() => setMobileOpen(false)}

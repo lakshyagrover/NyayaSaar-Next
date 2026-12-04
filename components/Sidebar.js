@@ -69,9 +69,20 @@ export default function Sidebar({ user, mobileOpen = false, onNavigate = () => {
             </div>
           </Link>
         )}
+        {/* Mobile: fully closes the drawer -- same effect as tapping the dark
+            overlay (onNavigate is that exact setMobileOpen(false) callback
+            from MainShell), not the desktop collapse-to-icon-width toggle. */}
+        <button
+          onClick={onNavigate}
+          className="md:hidden p-1.5 rounded-lg hover:bg-white/10 transition-colors shrink-0"
+          aria-label="Close menu"
+        >
+          ◀
+        </button>
+        {/* Desktop: collapses the sidebar down to icon-only width. */}
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="p-1.5 rounded-lg hover:bg-white/10 transition-colors shrink-0"
+          className="hidden md:inline-flex p-1.5 rounded-lg hover:bg-white/10 transition-colors shrink-0"
           aria-label="Toggle sidebar"
         >
           {sidebarOpen ? '◀' : '▶'}

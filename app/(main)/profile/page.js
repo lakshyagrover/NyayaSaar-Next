@@ -1,10 +1,17 @@
 import { requireUser } from '@/lib/session'
+import { roleMeta, PROFILE_FIELD_META } from '@/lib/roles'
 import ProfileForms from './ProfileForms'
 
 export const metadata = { title: 'Profile' }
 
 export default async function ProfilePage() {
   const user = await requireUser()
+  const meta = roleMeta(user.role)
+
+  const filledFields = meta.profileFields.filter((field) => {
+    const value = user[field]
+    return value !== null && value !== undefined && String(value).trim() !== ''
+  })
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
@@ -20,11 +27,28 @@ export default async function ProfilePage() {
         <div>
           <p className="font-semibold text-gray-800">{user.name}</p>
           <p className="text-sm text-gray-500">{user.email}</p>
-          <span className="badge badge-blue mt-1">{user.role.replace('_', ' ')}</span>
+          <div className="flex items-center gap-2 mt-1.5">
+            <span className="badge badge-blue">{meta.label}</span>
+            <span className="badge badge-green">✓ Email verified</span>
+          </div>
         </div>
       </div>
 
-      <ProfileForms user={user} />
+      {filledFields.length > 0 && (
+        <div className="card">
+          <h2 className="font-semibold text-gray-800 mb-4">Professional Details</h2>
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+            {filledFields.map((field) => (
+              <div key={field} className={field === 'bio' ? 'sm:col-span-2' : ''}>
+                <dt className="text-xs text-gray-500">{PROFILE_FIELD_META[field]?.label}</dt>
+                <dd className="font-medium text-gray-900 mt-0.5 whitespace-pre-wrap">{user[field]}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+
+      <ProfileForms user={user} roleFields={meta.profileFields} />
     </div>
   )
 }

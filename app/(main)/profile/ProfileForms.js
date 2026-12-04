@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react'
 import { updateProfile, changePassword } from '@/app/actions/profile'
+import { PROFILE_FIELD_META } from '@/lib/roles'
 
 function Message({ state }) {
   if (!state.error && !state.message) return null
@@ -16,7 +17,7 @@ function Message({ state }) {
   )
 }
 
-export default function ProfileForms({ user }) {
+export default function ProfileForms({ user, roleFields }) {
   const [profileState, profileAction, profilePending] = useActionState(updateProfile, {})
   const [pwState, pwAction, pwPending] = useActionState(changePassword, {})
 
@@ -35,6 +36,46 @@ export default function ProfileForms({ user }) {
             <label htmlFor="email" className="form-label">Email</label>
             <input id="email" name="email" type="email" required defaultValue={user.email} className="form-input" />
           </div>
+
+          {roleFields.length > 0 && (
+            <div className="pt-2 border-t border-gray-100">
+              <p className="text-xs font-medium text-gray-500 mb-3">Professional Details</p>
+              <div className="space-y-4">
+                {roleFields.map((field) => {
+                  const meta = PROFILE_FIELD_META[field]
+                  if (meta.multiline) {
+                    return (
+                      <div key={field}>
+                        <label htmlFor={field} className="form-label">{meta.label}</label>
+                        <textarea
+                          id={field}
+                          name={field}
+                          rows={3}
+                          defaultValue={user[field] ?? ''}
+                          placeholder={meta.placeholder}
+                          className="form-input resize-none"
+                        />
+                      </div>
+                    )
+                  }
+                  return (
+                    <div key={field}>
+                      <label htmlFor={field} className="form-label">{meta.label}</label>
+                      <input
+                        id={field}
+                        name={field}
+                        type={field === 'enrollmentYear' ? 'number' : 'text'}
+                        defaultValue={user[field] ?? ''}
+                        placeholder={meta.placeholder}
+                        className="form-input"
+                      />
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+
           <button type="submit" disabled={profilePending} className="btn-primary">
             {profilePending ? 'Saving...' : 'Save Changes'}
           </button>

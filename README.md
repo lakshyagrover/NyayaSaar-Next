@@ -61,6 +61,9 @@ cp .env.example .env
 | `GROQ_MODEL` | Model name (default `openai/gpt-oss-120b`) |
 | `GROQ_SAFE_TPM` | Tokens-per-minute budget the app stays under (default `6500`, match your Groq plan) |
 | `ADMIN_EMAIL` | The user who registers with this email gets the `ADMIN` role |
+| `GMAIL_USER` | The Gmail address verification emails are sent from, e.g. `yourname@gmail.com` |
+| `GMAIL_APP_PASSWORD` | A Google App Password for that account (not your real Gmail password) -- generate one at `myaccount.google.com/apppasswords` after turning on 2-Step Verification |
+| `EMAIL_FROM` | "From" address shown on verification emails (defaults to `GMAIL_USER` if left blank) |
 
 Never commit `.env`. It is already listed in `.gitignore`.
 

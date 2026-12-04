@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma'
 import { getUser } from '@/lib/session'
 import { hashPassword, checkPassword } from '@/lib/password'
 import { isValidEmail } from '@/lib/validate'
+import { roleMeta } from '@/lib/roles'
 
 export async function updateProfile(prevState, formData) {
   const user = await getUser()
@@ -16,12 +17,25 @@ export async function updateProfile(prevState, formData) {
   if (!name || !email) return { error: 'Name and email are required.' }
   if (!isValidEmail(email)) return { error: 'Please enter a valid email address.' }
 
+  // Only the fields this user's role actually shows get read/saved -- an
+  // Advocate's bar number input should never silently overwrite a Judge's
+  // designation field for a role that doesn't show it.
+  const data = { name, email }
+  for (const field of roleMeta(user.role).profileFields) {
+    const raw = String(formData.get(field) || '').trim()
+    if (field === 'enrollmentYear') {
+      data.enrollmentYear = raw ? Number(raw) : null
+    } else {
+      data[field] = raw || null
+    }
+  }
+
   if (email !== user.email) {
     const taken = await prisma.user.findUnique({ where: { email } })
     if (taken) return { error: 'This email is already in use.' }
   }
 
-  await prisma.user.update({ where: { id: user.id }, data: { name, email } })
+  await prisma.user.update({ where: { id: user.id }, data })
 
   revalidatePath('/', 'layout')
   return { ok: true, message: 'Profile updated.' }

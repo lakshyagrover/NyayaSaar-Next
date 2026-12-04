@@ -1,5 +1,8 @@
 const nextConfig = {
-  serverExternalPackages: ['pdf-parse', 'pdfjs-dist', '@napi-rs/canvas', 'tesseract.js'],
+  // nodemailer does its own dynamic requires internally to pick a transport
+  // (SMTP/Gmail/SES/etc.), which can confuse bundlers the same way the OCR
+  // packages below did -- externalizing it upfront avoids that surprise.
+  serverExternalPackages: ['pdf-parse', 'pdfjs-dist', '@napi-rs/canvas', 'tesseract.js', 'nodemailer'],
   // pdfjs-dist resolves its worker script with an internal dynamic import that
   // Vercel's serverless file tracer can't follow ("Cannot find module
   // '.../pdf.worker.mjs'" at runtime even though it works locally). Same

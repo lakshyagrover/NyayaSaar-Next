@@ -16,6 +16,7 @@ export default async function AdminPage() {
         name: true,
         email: true,
         role: true,
+        emailVerified: true,
         createdAt: true,
         _count: { select: { cases: true, hearings: true } },
       },
@@ -23,6 +24,8 @@ export default async function AdminPage() {
     prisma.case.count(),
     prisma.summary.count(),
   ])
+
+  const pendingCount = users.filter((u) => !u.emailVerified).length
 
   return (
     <div className="space-y-6">
@@ -33,10 +36,14 @@ export default async function AdminPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-4 gap-4">
         <div className="card text-center">
           <p className="text-2xl font-bold text-court-navy">{users.length}</p>
           <p className="text-xs text-gray-500 mt-1">Registered Users</p>
+        </div>
+        <div className="card text-center">
+          <p className="text-2xl font-bold text-amber-600">{pendingCount}</p>
+          <p className="text-xs text-gray-500 mt-1">Pending Verification</p>
         </div>
         <div className="card text-center">
           <p className="text-2xl font-bold text-court-navy">{caseCount}</p>
@@ -55,6 +62,7 @@ export default async function AdminPage() {
               <th className="px-4 py-3 font-semibold">Name</th>
               <th className="px-4 py-3 font-semibold">Email</th>
               <th className="px-4 py-3 font-semibold">Role</th>
+              <th className="px-4 py-3 font-semibold">Status</th>
               <th className="px-4 py-3 font-semibold">Cases</th>
               <th className="px-4 py-3 font-semibold">Hearings</th>
               <th className="px-4 py-3 font-semibold">Joined</th>
@@ -68,6 +76,13 @@ export default async function AdminPage() {
                 <td className="px-4 py-3 text-gray-600">{u.email}</td>
                 <td className="px-4 py-3">
                   <span className={u.role === 'ADMIN' ? 'badge-case' : 'badge-gray'}>{u.role.replace('_', ' ')}</span>
+                </td>
+                <td className="px-4 py-3">
+                  {u.emailVerified ? (
+                    <span className="badge badge-green">Verified</span>
+                  ) : (
+                    <span className="badge bg-amber-100 text-amber-800">Pending</span>
+                  )}
                 </td>
                 <td className="px-4 py-3">{u._count.cases}</td>
                 <td className="px-4 py-3">{u._count.hearings}</td>
