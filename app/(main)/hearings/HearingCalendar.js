@@ -3,6 +3,7 @@
 import { useState, useOptimistic, startTransition } from 'react'
 import Link from 'next/link'
 import { saveHearing, deleteHearing, changeHearingStatus } from '@/app/actions/hearings'
+import ConfirmDialog from '@/components/ConfirmDialog'
 
 const STATUS_STYLE = {
   SCHEDULED: 'bg-primary-50 text-primary-800 border-primary-200',
@@ -47,6 +48,8 @@ export default function HearingCalendar({ hearings, cases }) {
   const [selectedDay, setSelectedDay] = useState(null)
   const [upcomingCount, setUpcomingCount] = useState(INITIAL_COUNT)
   const [pastCount, setPastCount] = useState(INITIAL_COUNT)
+  const [deleteTargetId, setDeleteTargetId] = useState(null)
+  const [deleting, setDeleting] = useState(false)
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
@@ -78,9 +81,12 @@ export default function HearingCalendar({ hearings, cases }) {
     })
   }
 
-  const removeHearing = async (id) => {
-    if (!window.confirm('Delete this hearing?')) return
-    const result = await deleteHearing(id)
+  const confirmRemoveHearing = async () => {
+    if (!deleteTargetId) return
+    setDeleting(true)
+    const result = await deleteHearing(deleteTargetId)
+    setDeleting(false)
+    setDeleteTargetId(null)
     if (result.error) setError(result.error)
   }
 
@@ -171,7 +177,7 @@ export default function HearingCalendar({ hearings, cases }) {
           <option value="CANCELLED">Cancelled</option>
         </select>
         <button onClick={() => startEdit(h)} className="btn-secondary h-8 px-3 py-0 text-xs">✏️ Edit</button>
-        <button onClick={() => removeHearing(h.id)} className="btn-danger h-8 px-3 py-0 text-xs">🗑️ Delete</button>
+        <button onClick={() => setDeleteTargetId(h.id)} className="btn-danger h-8 px-3 py-0 text-xs">🗑️ Delete</button>
       </div>
     </div>
   )
@@ -383,6 +389,16 @@ export default function HearingCalendar({ hearings, cases }) {
           )}
         </div>
       )}
+
+      <ConfirmDialog
+        open={!!deleteTargetId}
+        title="Delete hearing?"
+        message="Are you sure you want to delete this hearing? This cannot be undone."
+        confirmLabel="Delete"
+        pending={deleting}
+        onConfirm={confirmRemoveHearing}
+        onCancel={() => setDeleteTargetId(null)}
+      />
     </div>
   )
 }

@@ -1,10 +1,11 @@
 'use client'
 
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createCase } from '@/app/actions/cases'
 import { formatDate } from '@/lib/format'
+import ConfirmDialog from '@/components/ConfirmDialog'
 
 const emptyForm = { title: '', caseNumber: '', court: '', judgmentDate: '', caseType: 'Civil', status: 'PENDING' }
 
@@ -17,6 +18,9 @@ export default function CasesList({ cases }) {
   const [feedback, setFeedback] = useState(null)
   const [showModal, setShowModal] = useState(false)
   const [creating, setCreating] = useState(false)
+  const [deleteTarget, setDeleteTarget] = useState(null)
+  const [pendingDeleteIds, setPendingDeleteIds] = useState(new Set())
+  const pendingDeleteTimers = useRef({})
   const [form, setForm] = useState(emptyForm)
 
   // Arriving here from a dashboard category link (?type=Criminal) should
@@ -29,11 +33,28 @@ export default function CasesList({ cases }) {
     if (typeParam) setTypeFilter(typeParam)
   }, [searchParams])
 
-  const types = ['ALL', ...new Set(cases.map((c) => c.caseType || 'Other'))]
+  // Any feedback banner (create/delete success or error) clears itself
+  // after 5s instead of sitting there until manually closed.
+  useEffect(() => {
+    if (!feedback) return
+    const timer = setTimeout(() => setFeedback(null), 5000)
+    return () => clearTimeout(timer)
+  }, [feedback])
+
+  // Cases pending the undo grace period are hidden from the list right
+  // away (optimistic), but not actually deleted on the server until their
+  // timer fires -- that's what makes Undo possible without anything
+  // having really been removed yet.
+  const visibleCases = useMemo(
+    () => cases.filter((c) => !pendingDeleteIds.has(c.id)),
+    [cases, pendingDeleteIds],
+  )
+
+  const types = ['ALL', ...new Set(visibleCases.map((c) => c.caseType || 'Other'))]
 
   const filteredCases = useMemo(() => {
     const q = search.toLowerCase()
-    return cases.filter((c) => {
+    return visibleCases.filter((c) => {
       const matchesSearch =
         c.title.toLowerCase().includes(q) ||
         c.caseNumber.toLowerCase().includes(q) ||
@@ -45,21 +66,51 @@ export default function CasesList({ cases }) {
       const matchesType = typeFilter === 'ALL' || (c.caseType || 'Other') === typeFilter
       return matchesSearch && matchesStatus && matchesType
     })
-  }, [cases, search, statusFilter, typeFilter])
+  }, [visibleCases, search, statusFilter, typeFilter])
 
-  const summarizedCount = cases.filter((c) => c.summary).length
+  const summarizedCount = visibleCases.filter((c) => c.summary).length
 
-  const handleDelete = async (id, caseNumber) => {
-    if (!window.confirm(`Are you sure you want to delete case "${caseNumber}"? This cannot be undone.`)) return
-
+  // Fires once the 5s grace period elapses with no Undo -- only now does
+  // the case actually get removed on the server.
+  const finalizeDelete = async (id, caseNumber) => {
+    delete pendingDeleteTimers.current[id]
     const res = await fetch(`/api/cases/${id}`, { method: 'DELETE' })
     const data = await res.json().catch(() => ({}))
+    setPendingDeleteIds((prev) => {
+      const next = new Set(prev)
+      next.delete(id)
+      return next
+    })
     if (!res.ok) {
       setFeedback({ type: 'error', text: data.message || 'Failed to delete case.' })
       return
     }
-    setFeedback({ type: 'success', text: `Case "${caseNumber}" deleted successfully.` })
     router.refresh()
+  }
+
+  const confirmDelete = () => {
+    if (!deleteTarget) return
+    const { id, caseNumber } = deleteTarget
+    setDeleteTarget(null)
+
+    setPendingDeleteIds((prev) => new Set(prev).add(id))
+    pendingDeleteTimers.current[id] = setTimeout(() => finalizeDelete(id, caseNumber), 5000)
+
+    setFeedback({ type: 'success', text: `Case "${caseNumber}" deleted.`, undoId: id })
+  }
+
+  const undoDelete = (id) => {
+    const timer = pendingDeleteTimers.current[id]
+    if (timer) {
+      clearTimeout(timer)
+      delete pendingDeleteTimers.current[id]
+    }
+    setPendingDeleteIds((prev) => {
+      const next = new Set(prev)
+      next.delete(id)
+      return next
+    })
+    setFeedback(null)
   }
 
   const handleCreate = async (e) => {
@@ -85,7 +136,7 @@ export default function CasesList({ cases }) {
         <div>
           <h1 className="text-3xl font-bold text-court-navy">All Cases</h1>
           <p className="text-sm text-gray-500 mt-1">
-            {cases.length} case(s) · {summarizedCount} summarized · {cases.length - summarizedCount} pending
+            {visibleCases.length} case(s) · {summarizedCount} summarized · {visibleCases.length - summarizedCount} pending
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -105,7 +156,17 @@ export default function CasesList({ cases }) {
           }`}
         >
           <span>{feedback.text}</span>
-          <button onClick={() => setFeedback(null)} className="font-bold ml-4 hover:opacity-75">✕</button>
+          <div className="flex items-center gap-3 shrink-0 ml-4">
+            {feedback.undoId && (
+              <button
+                onClick={() => undoDelete(feedback.undoId)}
+                className="font-semibold text-primary-800 hover:underline"
+              >
+                Undo
+              </button>
+            )}
+            <button onClick={() => setFeedback(null)} className="font-bold hover:opacity-75">✕</button>
+          </div>
         </div>
       )}
 
@@ -153,7 +214,7 @@ export default function CasesList({ cases }) {
         </select>
       </div>
 
-      {cases.length === 0 && (
+      {visibleCases.length === 0 && (
         <div className="card flex items-center justify-between gap-4">
           <div>
             <h2 className="text-base font-semibold text-court-navy">No cases yet</h2>
@@ -163,7 +224,7 @@ export default function CasesList({ cases }) {
         </div>
       )}
 
-      {cases.length > 0 && filteredCases.length === 0 && (
+      {visibleCases.length > 0 && filteredCases.length === 0 && (
         <div className="card flex items-center justify-between gap-4">
           <p className="font-medium text-gray-700">No cases match your search</p>
           <button
@@ -217,7 +278,7 @@ export default function CasesList({ cases }) {
                   {c.summary ? '📜 Summary' : '⚡ Summarize'}
                 </Link>
                 <button
-                  onClick={() => handleDelete(c.id, c.caseNumber)}
+                  onClick={() => setDeleteTarget({ id: c.id, caseNumber: c.caseNumber })}
                   className="text-xs text-red-600 hover:bg-red-50 px-2 py-1.5 rounded-lg"
                   title="Delete case"
                   aria-label="Delete case"
@@ -232,7 +293,7 @@ export default function CasesList({ cases }) {
 
       {filteredCases.length > 0 && (
         <p className="text-xs text-gray-500 text-center">
-          Showing {filteredCases.length} of {cases.length} cases
+          Showing {filteredCases.length} of {visibleCases.length} cases
         </p>
       )}
 
@@ -305,6 +366,15 @@ export default function CasesList({ cases }) {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={!!deleteTarget}
+        title="Delete case?"
+        message={deleteTarget ? `Are you sure you want to delete case "${deleteTarget.caseNumber}"? This cannot be undone.` : ''}
+        confirmLabel="Delete"
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   )
 }
